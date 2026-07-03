@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aether - Premium Social Platform</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- App Container -->
+  <div id="app" class="app-layout">
+    
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-icon">A</div>
+        <span class="brand-name">Aether</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Navigation Links (Authenticated) -->
+        <div class="nav-group auth-only">
+          <a href="#" class="nav-item active" data-view="feed-explore">
+            <i data-lucide="compass"></i>
+            <span>Explore Feed</span>
+          </a>
+          <a href="#" class="nav-item" data-view="feed-following">
+            <i data-lucide="users-round"></i>
+            <span>Following</span>
+          </a>
+          <a href="#" class="nav-item" id="nav-btn-create">
+            <i data-lucide="plus-circle"></i>
+            <span>Create Post</span>
+          </a>
+          <a href="#" class="nav-item" id="nav-btn-my-profile">
+            <i data-lucide="user"></i>
+            <span>My Profile</span>
+          </a>
+        </div>
+
+        <!-- Navigation Links (Unauthenticated) -->
+        <div class="nav-group guest-only">
+          <a href="#" class="nav-item" id="nav-btn-login-trigger">
+            <i data-lucide="log-in"></i>
+            <span>Sign In</span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- User Account Footer (Sidebar Bottom) -->
+      <div class="sidebar-footer auth-only">
+        <div class="user-pill" id="sidebar-user-pill">
+          <img src="" alt="Avatar" class="avatar-sm" id="sidebar-user-avatar">
+          <div class="user-pill-info">
+            <span class="user-pill-username" id="sidebar-user-username">Username</span>
+          </div>
+        </div>
+        <button class="btn-logout" id="btn-logout" title="Sign Out">
+          <i data-lucide="log-out"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Center Main Content -->
+    <main class="main-content">
+      <!-- Top header bar for mobile -->
+      <header class="mobile-header">
+        <div class="sidebar-brand">
+          <div class="logo-icon">A</div>
+          <span class="brand-name">Aether</span>
+        </div>
+        <div class="mobile-header-actions auth-only">
+          <button id="mobile-create-post-btn" class="icon-btn-round" title="New Post">
+            <i data-lucide="plus"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active View Content Container -->
+      <div class="content-container">
+        <!-- Dynamic loading states / Skeleton -->
+        <div class="skeleton-loader hidden" id="feed-skeleton">
+          <div class="skeleton-post">
+            <div class="skeleton-avatar"></div>
+            <div class="skeleton-lines">
+              <div class="skeleton-line title"></div>
+              <div class="skeleton-line text"></div>
+              <div class="skeleton-line text short"></div>
+            </div>
+          </div>
+          <div class="skeleton-post">
+            <div class="skeleton-avatar"></div>
+            <div class="skeleton-lines">
+              <div class="skeleton-line title"></div>
+              <div class="skeleton-line text"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Content Rendered Here -->
+        <section id="render-view" class="fade-in"></section>
+      </div>
+    </main>
+
+    <!-- Right Sidebar Widgets -->
+    <aside class="widgets-sidebar auth-only">
+      <!-- Search Panel -->
+      <div class="widget-card search-widget">
+        <div class="search-input-wrapper">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="widget-search-input" placeholder="Search profiles...">
+        </div>
+        <div id="search-results-dropdown" class="search-results hidden"></div>
+      </div>
+
+      <!-- Who to Follow Widget -->
+      <div class="widget-card suggestions-widget">
+        <h3 class="widget-title">Who to follow</h3>
+        <div class="suggestions-list" id="widget-suggestions-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="widget-footer">
+        <p>&copy; 2026 Aether Inc. Designed with Excellence.</p>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ================= AUTH MODAL ================= -->
+  <div class="modal-backdrop hidden" id="auth-modal">
+    <div class="modal-card">
+      <button class="modal-close" id="auth-modal-close"><i data-lucide="x"></i></button>
+      
+      <!-- Login Form View -->
+      <div class="auth-view" id="login-view">
+        <h2 class="auth-title">Welcome Back</h2>
+        <p class="auth-subtitle">Login to connect with the Aether network</p>
+        <div class="alert-error hidden" id="login-error"></div>
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-username">Username or Email</label>
+            <input type="text" id="login-username" required placeholder="Enter username or email">
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+        <p class="auth-switch">Don't have an account? <a href="#" id="switch-to-register">Sign up</a></p>
+      </div>
+
+      <!-- Register Form View -->
+      <div class="auth-view hidden" id="register-view">
+        <h2 class="auth-title">Create Account</h2>
+        <p class="auth-subtitle">Join us to start sharing your thoughts</p>
+        <div class="alert-error hidden" id="register-error"></div>
+        <form id="register-form" class="auth-form">
+          <div class="form-group">
+            <label for="register-username">Username</label>
+            <input type="text" id="register-username" required placeholder="letters, numbers, and underscores">
+          </div>
+          <div class="form-group">
+            <label for="register-email">Email Address</label>
+            <input type="email" id="register-email" required placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label for="register-password">Password</label>
+            <input type="password" id="register-password" required placeholder="Minimum 6 characters">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+        </form>
+        <p class="auth-switch">Already registered? <a href="#" id="switch-to-login">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CREATE POST MODAL ================= -->
+  <div class="modal-backdrop hidden" id="create-post-modal">
+    <div class="modal-card">
+      <button class="modal-close" id="create-post-close"><i data-lucide="x"></i></button>
+      <h2 class="modal-title">Share something new</h2>
+      <div class="alert-error hidden" id="create-post-error"></div>
+      <form id="create-post-form" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="post-content">What's on your mind?</label>
+          <textarea id="post-content" rows="4" placeholder="Write your post here..." required></textarea>
+        </div>
+        
+        <!-- Image Upload Selection -->
+        <div class="form-group">
+          <label class="file-upload-label">
+            <i data-lucide="image"></i>
+            <span>Add an image to your post</span>
+            <input type="file" id="post-image-input" accept="image/*" class="file-input-hidden">
+          </label>
+          <div class="image-preview-container hidden" id="post-image-preview-box">
+            <img src="" id="post-image-preview" alt="Preview">
+            <button type="button" class="remove-preview-btn" id="remove-post-image"><i data-lucide="trash-2"></i></button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Publish Post</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= EDIT PROFILE MODAL ================= -->
+  <div class="modal-backdrop hidden" id="edit-profile-modal">
+    <div class="modal-card">
+      <button class="modal-close" id="edit-profile-close"><i data-lucide="x"></i></button>
+      <h2 class="modal-title">Edit Profile Details</h2>
+      <div class="alert-error hidden" id="edit-profile-error"></div>
+      <form id="edit-profile-form" enctype="multipart/form-data">
+        
+        <!-- Avatar Upload -->
+        <div class="form-group avatar-upload-group">
+          <label>Profile Avatar</label>
+          <div class="avatar-picker-wrapper">
+            <img src="" alt="Avatar" class="avatar-lg" id="profile-edit-avatar-preview">
+            <label class="btn-avatar-select">
+              <i data-lucide="camera"></i> Change Avatar
+              <input type="file" id="profile-avatar-input" accept="image/*" class="file-input-hidden">
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="profile-bio">Bio</label>
+          <textarea id="profile-bio" rows="3" placeholder="Tell us about yourself..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MOBILE FOOTER NAV ================= -->
+  <nav class="mobile-nav auth-only">
+    <a href="#" class="mobile-nav-item active" data-view="feed-explore">
+      <i data-lucide="compass"></i>
+    </a>
+    <a href="#" class="mobile-nav-item" data-view="feed-following">
+      <i data-lucide="users-round"></i>
+    </a>
+    <a href="#" class="mobile-nav-item" id="mobile-nav-profile">
+      <i data-lucide="user"></i>
+    </a>
+  </nav>
+
+  <!-- Application Controller -->
+  <script src="/js/app.js"></script>
+</body>
+</html>
