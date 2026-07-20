@@ -120,10 +120,14 @@ sequelize.sync({ force: false }) // Keep false to persist data across restarts
   .then(async () => {
     console.log('Database synced successfully.');
     await seedDatabase();
-    app.listen(PORT, () => {
-      console.log(`Server is running on http://localhost:${PORT}`);
-    });
+    if (!process.env.VERCEL) {
+      app.listen(PORT, () => {
+        console.log(`Server is running on http://localhost:${PORT}`);
+      });
+    }
   })
   .catch(err => {
     console.error('Failed to sync database:', err);
   });
+
+module.exports = app;
